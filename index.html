@@ -1,0 +1,2679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laravel Complete Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #18181f;
+    --bg4: #1e1e28;
+    --accent: #e8ff47;
+    --accent2: #ff6b6b;
+    --accent3: #47c5ff;
+    --accent4: #b47fff;
+    --text: #e8e8f0;
+    --muted: #7a7a9a;
+    --border: rgba(255,255,255,0.07);
+    --border-accent: rgba(232,255,71,0.2);
+    --code-bg: #0d0d14;
+    --success: #52e07c;
+    --warning: #ffb347;
+    --danger: #ff6b6b;
+    --info: #47c5ff;
+    --radius: 12px;
+    --radius-sm: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Lora', Georgia, serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.8;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+  }
+
+  /* ── LAYOUT ── */
+  .app { display: flex; min-height: 100vh; position: relative; z-index: 1; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 270px;
+    flex-shrink: 0;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .sidebar-brand {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .brand-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    font-size: 13px;
+    color: #0a0a0f;
+    letter-spacing: -0.5px;
+  }
+
+  .brand-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 17px;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+
+  .brand-tagline {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  .progress-wrap {
+    padding: 12px 24px 0;
+  }
+
+  .progress-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .progress-track {
+    height: 3px;
+    background: var(--bg4);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .nav-section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 16px 24px 8px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 24px;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    color: var(--muted);
+    border-left: 2px solid transparent;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .nav-item:hover {
+    color: var(--text);
+    background: rgba(255,255,255,0.03);
+  }
+
+  .nav-item.active {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: rgba(232,255,71,0.05);
+    font-weight: 600;
+  }
+
+  .nav-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--bg4);
+    background: var(--bg3);
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .nav-item.active .nav-num {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+  }
+
+  .nav-btn {
+    flex: 1;
+    padding: 8px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .nav-btn:hover:not(:disabled) {
+    background: var(--bg4);
+    color: var(--text);
+    border-color: rgba(255,255,255,0.15);
+  }
+
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 48px 60px;
+    max-width: 820px;
+  }
+
+  .main::-webkit-scrollbar { width: 4px; }
+  .main::-webkit-scrollbar-track { background: transparent; }
+  .main::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* ── SECTION ── */
+  .section { display: none; animation: fadeIn 0.3s ease; }
+  .section.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── TOPIC HEADER ── */
+  .topic-header {
+    margin-bottom: 36px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .topic-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .topic-eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 24px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .topic-header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 38px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.1;
+    letter-spacing: -1px;
+    margin-bottom: 10px;
+  }
+
+  .topic-subtitle {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    color: var(--muted);
+    font-size: 16px;
+  }
+
+  /* ── TYPOGRAPHY ── */
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 32px 0 12px;
+    letter-spacing: -0.3px;
+  }
+
+  h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent3);
+    margin: 20px 0 8px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  p {
+    color: #b8b8d0;
+    margin: 10px 0;
+    font-size: 15px;
+  }
+
+  em { font-style: italic; color: var(--text); }
+
+  strong { font-weight: 600; color: var(--text); }
+
+  code {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--accent);
+  }
+
+  /* ── CODE BLOCKS ── */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-x: auto;
+    margin: 16px 0;
+    color: #c8c8e8;
+    position: relative;
+  }
+
+  pre::before {
+    content: 'PHP / BLADE';
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  pre.bash::before { content: 'TERMINAL'; color: var(--success); }
+  pre.blade::before { content: 'BLADE'; color: var(--accent4); }
+  pre.php::before { content: 'PHP'; color: var(--accent3); }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin: 14px 0;
+  }
+
+  .card h3 {
+    font-size: 13px;
+    margin-top: 0;
+    margin-bottom: 10px;
+  }
+
+  .card p, .card li {
+    font-size: 13.5px;
+    color: #9090b0;
+    line-height: 1.7;
+  }
+
+  .card ul { padding-left: 18px; }
+  .card li { margin: 4px 0; }
+
+  /* ── ANNOTATION CARDS ── */
+  .annotations {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin: -8px 0 16px;
+  }
+
+  .annotation {
+    display: flex;
+    gap: 0;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .annotation:last-child { border-bottom: none; }
+
+  .annotation .ln {
+    background: var(--code-bg);
+    border-right: 1px solid var(--border);
+    padding: 8px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    min-width: 60px;
+    display: flex;
+    align-items: center;
+  }
+
+  .annotation .desc {
+    padding: 8px 16px;
+    color: #9090b0;
+    line-height: 1.5;
+    display: flex;
+    align-items: center;
+  }
+
+  .annotation .desc strong { color: var(--accent3); font-weight: 500; }
+
+  /* ── ALERT BOXES ── */
+  .alert {
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-size: 14px;
+    font-family: 'Lora', serif;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .alert-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  .alert-warning {
+    background: rgba(255,107,107,0.08);
+    border: 1px solid rgba(255,107,107,0.2);
+    color: #ff9a9a;
+  }
+
+  .alert-tip {
+    background: rgba(82,224,124,0.07);
+    border: 1px solid rgba(82,224,124,0.2);
+    color: #7de8a0;
+  }
+
+  .alert-info {
+    background: rgba(71,197,255,0.07);
+    border: 1px solid rgba(71,197,255,0.2);
+    color: #85d8ff;
+  }
+
+  /* ── DIAGRAM ── */
+  .diagram {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin: 16px 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .diagram::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(232,255,71,0.04) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .diagram-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 8px 0;
+    flex-wrap: wrap;
+  }
+
+  .dbox {
+    padding: 8px 18px;
+    border-radius: var(--radius-sm);
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid;
+    text-align: center;
+  }
+
+  .dbox-blue { background: rgba(71,197,255,0.1); border-color: rgba(71,197,255,0.25); color: var(--info); }
+  .dbox-amber { background: rgba(255,179,71,0.1); border-color: rgba(255,179,71,0.25); color: var(--warning); }
+  .dbox-green { background: rgba(82,224,124,0.1); border-color: rgba(82,224,124,0.25); color: var(--success); }
+  .dbox-red { background: rgba(255,107,107,0.1); border-color: rgba(255,107,107,0.25); color: var(--danger); }
+  .dbox-accent { background: rgba(232,255,71,0.1); border-color: rgba(232,255,71,0.25); color: var(--accent); }
+
+  .darrow { color: var(--muted); font-size: 18px; }
+
+  .diagram-caption {
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 12px;
+    letter-spacing: 0.04em;
+  }
+
+  /* ── TWO COLUMN ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 14px 0;
+  }
+
+  /* ── FOLDER TREE ── */
+  .folder-tree {
+    font-family: 'DM Mono', monospace;
+    font-size: 12.5px;
+    line-height: 2;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent4);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+  }
+
+  .folder-tree .dir { color: var(--accent3); font-weight: 500; }
+  .folder-tree .desc { color: var(--muted); font-size: 11px; margin-left: 6px; }
+
+  /* ── EXERCISE BOX ── */
+  .exercise-box {
+    border: 1px solid rgba(232,255,71,0.15);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin: 24px 0;
+    background: rgba(232,255,71,0.02);
+  }
+
+  .exercise-header {
+    padding: 14px 20px;
+    background: rgba(232,255,71,0.05);
+    border-bottom: 1px solid rgba(232,255,71,0.1);
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s;
+  }
+
+  .exercise-header:hover { background: rgba(232,255,71,0.08); }
+
+  .exercise-toggle {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    transition: transform 0.2s;
+  }
+
+  .exercise-header.open .exercise-toggle { transform: rotate(180deg); }
+
+  .exercise-body {
+    padding: 20px;
+    display: none;
+    font-size: 14px;
+  }
+
+  .exercise-body.open { display: block; }
+  .exercise-body p { margin-bottom: 12px; }
+
+  .solution-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 7px 14px;
+    background: rgba(180,127,255,0.1);
+    border: 1px solid rgba(180,127,255,0.25);
+    border-radius: 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--accent4);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .solution-btn:hover { background: rgba(180,127,255,0.18); }
+
+  .solution { display: none; margin-top: 14px; border-top: 1px solid var(--border); padding-top: 14px; }
+  .solution.open { display: block; }
+
+  /* ── BADGE ── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+
+  .badge-accent { background: rgba(232,255,71,0.12); border: 1px solid rgba(232,255,71,0.25); color: var(--accent); }
+  .badge-blue { background: rgba(71,197,255,0.1); border: 1px solid rgba(71,197,255,0.2); color: var(--info); }
+  .badge-purple { background: rgba(180,127,255,0.1); border: 1px solid rgba(180,127,255,0.2); color: var(--accent4); }
+
+  /* ── LIST STYLES ── */
+  ul.styled { padding-left: 0; list-style: none; }
+  ul.styled li {
+    padding: 5px 0 5px 20px;
+    position: relative;
+    font-size: 14.5px;
+    color: #9090b0;
+  }
+  ul.styled li::before {
+    content: '›';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  ol.styled { padding-left: 0; list-style: none; counter-reset: step; }
+  ol.styled li {
+    padding: 6px 0 6px 32px;
+    position: relative;
+    font-size: 14.5px;
+    color: #9090b0;
+    counter-increment: step;
+  }
+  ol.styled li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    width: 22px;
+    height: 22px;
+    background: var(--bg4);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    top: 7px;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main { padding: 28px 24px; }
+    .two-col { grid-template-columns: 1fr; }
+    .topic-header h1 { font-size: 28px; }
+  }
+
+  /* ── STEP INDICATOR ── */
+  .step-dots {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .step-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--bg4);
+    transition: all 0.3s;
+  }
+  .step-dot.active { background: var(--accent); width: 20px; border-radius: 3px; }
+  .step-dot.done { background: var(--muted); }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ═══ SIDEBAR ═══ -->
+<div class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-logo">
+      <div class="brand-icon">L</div>
+      <span class="brand-name">LaravelDev</span>
+    </div>
+    <div class="brand-tagline">Complete Beginner Course</div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-label"><span>Progress</span><span id="prog-pct">6%</span></div>
+    <div class="progress-track"><div class="progress-fill" id="prog-bar" style="width:6%"></div></div>
+  </div>
+  <div class="nav-section-label">Topics</div>
+  <div id="nav-list"></div>
+  <div class="sidebar-footer">
+    <button class="nav-btn" id="prev-btn" onclick="navigate(-1)">← Prev</button>
+    <button class="nav-btn" id="next-btn" onclick="navigate(1)">Next →</button>
+  </div>
+</div>
+
+<!-- ═══ MAIN ═══ -->
+<div class="main" id="main"></div>
+
+</div>
+
+<script>
+const topics = [
+  { id:'intro',      short:'What is Laravel?'   },
+  { id:'mvc',        short:'MVC Architecture'    },
+  { id:'structure',  short:'Folder Structure'    },
+  { id:'routes',     short:'Routes & Routing'    },
+  { id:'controllers',short:'Controllers'         },
+  { id:'blade',      short:'Blade Templates'     },
+  { id:'models',     short:'Models & Eloquent'   },
+  { id:'migrations', short:'Migrations & Seeders'},
+  { id:'forms',      short:'Forms & Validation'  },
+  { id:'auth',       short:'Authentication'      },
+  { id:'crud',       short:'CRUD Operations'     },
+  { id:'middleware', short:'Middleware'           },
+  { id:'sessions',   short:'Sessions & Cookies'  },
+  { id:'artisan',    short:'Artisan Commands'     },
+  { id:'flow',       short:'Request Lifecycle'   },
+  { id:'project',    short:'📌 Blog Project'      },
+];
+
+const sections = {
+
+intro: `
+<div class="topic-header">
+  <div class="topic-eyebrow">Chapter 01 — Getting Started</div>
+  <h1>What is Laravel?</h1>
+  <div class="topic-subtitle">A PHP framework that makes web development fast, elegant, and enjoyable</div>
+</div>
+<div class="step-dots" id="dots"></div>
+
+<h2>The Simple Explanation</h2>
+<p>Imagine you're building a house. You <em>could</em> make your own bricks, mix your own cement, cut your own timber — from scratch. Or you could buy pre-made, tested materials and focus on the actual construction. Laravel is the pre-made materials for web apps — tools, rules, and shortcuts already built and battle-tested for you.</p>
+
+<div class="card"><h3>🏗️ What Laravel gives you out of the box</h3>
+<ul class="styled">
+<li>Routing — map URLs to your code</li>
+<li>Database tools — talk to MySQL without raw SQL</li>
+<li>Security — CSRF protection, password hashing, XSS prevention</li>
+<li>Authentication — complete login/register system</li>
+<li>Blade templating — cleaner HTML with PHP logic</li>
+<li>File uploads, emails, queues, caching and much more</li>
+</ul></div>
+
+<h2>Why do developers love it?</h2>
+<div class="two-col">
+<div class="card"><h3>❌ Without Laravel</h3>
+<pre class="php" style="margin:0">// Connect manually
+$conn = mysqli_connect(
+  "localhost","user","pass","db");
+// Write raw SQL
+$sql = "SELECT * FROM users WHERE id=?";
+$stmt = $conn->prepare($sql);
+$stmt->bind_param("i", $id);
+$stmt->execute();
+// Handle results...
+// 20+ lines of boilerplate</pre></div>
+<div class="card"><h3>✅ With Laravel</h3>
+<pre class="php" style="margin:0">// One clean line!
+$user = User::find($id);
+
+// Laravel handles:
+// - DB connection
+// - SQL query
+// - Error checking
+// - Object mapping
+// All for free!</pre></div>
+</div>
+
+<div class="alert alert-info"><span class="alert-icon">💡</span><div>Laravel is the <strong>most popular PHP framework</strong> in the world, used by companies from startups to enterprises. Its elegant syntax and rich ecosystem make PHP development genuinely enjoyable.</div></div>
+
+<h2>Installing Laravel</h2>
+<pre class="bash">
+# Step 1: Install Composer (PHP package manager)
+# Download from https://getcomposer.org
+
+# Step 2: Create a new Laravel project
+composer create-project laravel/laravel myblog
+
+# Step 3: Enter the project folder
+cd myblog
+
+# Step 4: Start the dev server
+php artisan serve
+
+# Open your browser: http://localhost:8000 ✅
+</pre>
+<div class="annotations">
+<div class="annotation"><div class="ln">composer</div><div class="desc">PHP's package manager — like npm for Node.js. Downloads and manages libraries.</div></div>
+<div class="annotation"><div class="ln">create-project</div><div class="desc">Downloads Laravel and sets up the entire folder structure for you.</div></div>
+<div class="annotation"><div class="ln">artisan serve</div><div class="desc">Starts a built-in development server on port 8000. No Apache/Nginx needed locally!</div></div>
+</div>
+
+<div class="exercise-box">
+<div class="exercise-header" onclick="toggleEx(this)">
+  <span>🎯 Mini Exercise — Install & Explore</span>
+  <span class="exercise-toggle">▼</span>
+</div>
+<div class="exercise-body">
+<p><strong>Task:</strong> Install Laravel, visit <code>http://localhost:8000</code> (you should see the welcome page), then open <code>routes/web.php</code> and find the default route. What does it return?</p>
+<div class="solution-btn" onclick="toggleSol(this)">▶ Reveal Solution</div>
+<div class="solution">
+<pre class="php">// In routes/web.php you will find:
+Route::get('/', function () {
+    return view('welcome');
+});
+
+// It returns the 'welcome' view
+// located at: resources/views/welcome.blade.php</pre>
+<div class="alert alert-warning"><span class="alert-icon">⚠️</span><div><strong>Common mistake:</strong> Forgetting to run <code>php artisan serve</code> and wondering why the browser shows nothing. Always start your server first!</div></div>
+</div>
+</div>
+</div>
+`,
+
+mvc: `
+<div class="topic-header">
+  <div class="topic-eyebrow">Chapter 02 — Architecture</div>
+  <h1>MVC Architecture</h1>
+  <div class="topic-subtitle">Model, View, Controller — the backbone of every Laravel application</div>
+</div>
+<div class="step-dots" id="dots"></div>
+
+<h2>The Restaurant Analogy</h2>
+<p>MVC separates your application into three distinct roles. Think of a restaurant:</p>
+
+<div class="diagram">
+<div class="diagram-row">
+  <div>
+    <div class="dbox dbox-blue">👨‍💼 Customer</div>
+    <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:4px;font-family:'DM Mono',monospace">Browser</div>
+  </div>
+  <div class="darrow">→</div>
+  <div>
+    <div class="dbox dbox-amber">👨‍🍳 Waiter</div>
+    <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:4px;font-family:'DM Mono',monospace">Controller</div>
+  </div>
+  <div class="darrow">⇌</div>
+  <div>
+    <div class="dbox dbox-red">📦 Kitchen</div>
+    <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:4px;font-family:'DM Mono',monospace">Model</div>
+  </div>
+</div>
+<div class="diagram-row" style="margin-top:16px">
+  <div>
+    <div class="dbox dbox-green">🍽️ Served Plate</div>
+    <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:4px;font-family:'DM Mono',monospace">View (HTML)</div>
+  </div>
+  <div class="darrow">←</div>
+  <div>
+    <div class="dbox dbox-amber">👨‍🍳 Waiter</div>
+    <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:4px;font-family:'DM Mono',monospace">Controller</div>
+  </div>
+  <div class="darrow">←</div>
+  <div>
+    <div class="dbox dbox-red">📦 Kitchen</div>
+    <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:4px;font-family:'DM Mono',monospace">Model (Data)</div>
+  </div>
+</div>
+<div class="diagram-caption">The waiter (Controller) takes the order, the kitchen (Model) prepares data, the plate (View) presents it</div>
+</div>
+
+<div class="two-col">
+<div class="card"><h3>M — Model</h3><p>Handles <strong>data</strong>. Talks to the database. Represents your data structure (User, Post, Product). Contains your business logic.</p></div>
+<div class="card"><h3>V — View</h3><p>The <strong>HTML page</strong> the user sees. Displays data but has no idea where it came from. Should contain NO business logic.</p></div>
+</div>
+<div class="card"><h3>C — Controller</h3><p>The <strong>brain</strong> of the operation. Receives requests, asks the Model for data, processes it, then passes it to the View for display.</p></div>
+
+<h2>Code Example — Showing a Blog Post</h2>
+
+<h3>1. The Model (app/Models/Post.php)</h3>
+<pre class="php">
+&lt;?php
+namespace App\Models;
+use Illuminate\Database\Eloquent\Model;
+
+class Post extends Model
+{
+    protected $fillable = ['title', 'body'];
+}
+</pre>
+<div class="annotations">
+<div class="annotation"><div class="ln">extends Model</div><div class="desc">Inheriting from <strong>Eloquent Model</strong> gives us all database superpowers for free</div></div>
+<div class="annotation"><div class="ln">$fillable</div><div class="desc">Whitelists columns that can be mass-assigned — a required security protection</div></div>
+</div>
+
+<h3>2. The Controller</h3>
+<pre class="php">
+&lt;?php
+namespace App\Http\Controllers;
+use App\Models\Post;
+
+class PostController extends Controller
+{
+    public function show($id)
+    {
+        $post = Post::find($id);           // Ask Model for data
+        return view('posts.show', ['post' => $post]); // Send to View
+    }
+}
+</pre>
+<div class="annotations">
+<div class="annotation"><div class="ln">Post::find($id)</div><div class="desc">Model fetches the post from the database — SELECT * FROM posts WHERE id = ?</div></div>
+<div class="annotation"><div class="ln">view()</div><div class="desc">Passes <strong>$post</strong> data to the Blade template at resources/views/posts/show.blade.php</div></div>
+</div>
+
+<h3>3. The View (resources/views/posts/show.blade.php)</h3>
+<pre class="blade">
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;body&gt;
+    &lt;h1&gt;{{ $post-&gt;title }}&lt;/h1&gt;
+    &lt;p&gt;{{ $post-&gt;body }}&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre>
+<div class="annotations">
+<div class="annotation"><div class="ln">{{ $post->title }}</div><div class="desc">Blade syntax — displays the variable and <strong>auto-escapes HTML</strong> to prevent XSS attacks</div></div>
+</div>
+
+<div class="exercise-box">
+<div class="exercise-header" onclick="toggleEx(this)">
+  <span>🎯 Mini Exercise — Identify MVC</span>
+  <span class="exercise-toggle">▼</span>
+</div>
+<div class="exercise-body">
+<p><strong>Task:</strong> Match each item to M (Model), V (View), or C (Controller):</p>
+<ul class="styled">
+<li>The HTML page displaying a product listing — <strong>?</strong></li>
+<li>The file that queries the database — <strong>?</strong></li>
+<li>The file that calls <code>Product::all()</code> and sends data to a template — <strong>?</strong></li>
+</ul>
+<div class="solution-btn" onclick="toggleSol(this)">▶ Reveal Solution</div>
+<div class="solution">
+<p><strong>V</strong> (shows it) → <strong>M</strong> (queries it) → <strong>C</strong> (orchestrates both)</p>
+<div class="alert alert-warning"><span class="alert-icon">⚠️</span><div><strong>Common mistake:</strong> Putting database queries directly inside Blade view files. This breaks MVC separation. Always use Controllers and Models!</div></div>
+</div>
+</div>
+</div>
+`,
+
+structure: `
+<div class="topic-header">
+  <div class="topic-eyebrow">Chapter 03 — Project Setup</div>
+  <h1>Folder Structure</h1>
+  <div class="topic-subtitle">Where everything lives and why — your map of the Laravel project</div>
+</div>
+<div class="step-dots" id="dots"></div>
+
+<h2>The Key Folders</h2>
+<p>When you create a new Laravel project, here's what matters most for a beginner:</p>
+
+<div class="folder-tree">
+<span class="dir">myblog/</span>
+├── <span class="dir">app/</span><span class="desc">← Your PHP application code</span>
+│   ├── <span class="dir">Http/</span>
+│   │   ├── <span class="dir">Controllers/</span><span class="desc">← Your controllers go here</span>
+│   │   └── <span class="dir">Middleware/</span><span class="desc">← Filters for requests</span>
+│   └── <span class="dir">Models/</span><span class="desc">← Database models (User, Post...)</span>
+├── <span class="dir">config/</span><span class="desc">← App settings (database, mail...)</span>
+├── <span class="dir">database/</span>
+│   ├── <span class="dir">migrations/</span><span class="desc">← Create/modify DB tables</span>
+│   └── <span class="dir">seeders/</span><span class="desc">← Fake data for testing</span>
+├── <span class="dir">public/</span><span class="desc">← Web server points here (CSS, JS, images)</span>
+├── <span class="dir">resources/</span>
+│   └── <span class="dir">views/</span><span class="desc">← Your Blade HTML templates</span>
+├── <span class="dir">routes/</span>
+│   └── web.php<span class="desc">← All your URL routes defined here</span>
+├── <span class="dir">storage/</span><span class="desc">← Logs, cache, uploaded files</span>
+├── .env<span class="desc">← Secret config (DB password, API keys)</span>
+└── composer.json<span class="desc">← PHP dependency list</span>
+</div>
+
+<h2>The .env File — Your Secret Config</h2>
+<pre class="bash">
+APP_NAME=MyBlog
+APP_ENV=local
+APP_KEY=base64:xyz...
+APP_URL=http://localhost
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=myblog
+DB_USERNAME=root
+DB_PASSWORD=secret
+</pre>
+
+<div class="alert alert-warning"><span class="alert-icon">🔒</span><div>Never commit <code>.env</code> to Git! It contains passwords and secret keys. The <code>.gitignore</code> file already excludes it by default — double-check before your first push.</div></div>
+
+<div class="two-col">
+<div class="card"><h3>📂 app/Models/</h3><p>Each file = one database table. <code>User.php</code> maps to the <code>users</code> table. <code>Post.php</code> maps to <code>posts</code>. Laravel figures out the table name automatically from the class name.</p></div>
+<div class="card"><h3>📂 resources/views/</h3><p>Organise with subfolders. <code>views/posts/index.blade.php</code> = list all posts. <code>views/posts/show.blade.php</code> = single post detail page.</p></div>
+</div>
+
+<div class="exercise-box">
+<div class="exercise-header" onclick="toggleEx(this)">
+  <span>🎯 Mini Exercise — File Placement</span>
+  <span class="exercise-toggle">▼</span>
+</div>
+<div class="exercise-body">
+<p><strong>Task:</strong> Where would each file live in the project?</p>
+<ul class="styled">
+<li>A template for listing all blog posts</li>
+<li>A PHP class representing a Comment in the database</li>
+<li>The file where you define the <code>/contact</code> URL</li>
+</ul>
+<div class="solution-btn" onclick="toggleSol(this)">▶ Reveal Solution</div>
+<div class="solution">
+<ul class="styled">
+<li><code>resources/views/posts/index.blade.php</code></li>
+<li><code>app/Models/Comment.php</code></li>
+<li><code>routes/web.php</code></li>
+</ul>
+<div class="alert alert-warning"><span class="alert-icon">⚠️</span><div><strong>Common mistake:</strong> Putting PHP logic files in <code>public/</code>. That folder is for static assets (images, CSS, JS) only. App code belongs in <code>app/</code>!</div></div>
+</div>
+</div>
+</div>
+`,
+
+routes: `
+<div class="topic-header">
+  <div class="topic-eyebrow">Chapter 04 — URL Handling</div>
+  <h1>Routes & Routing</h1>
+  <div class="topic-subtitle">Mapping URLs to your application code</div>
+</div>
+<div class="step-dots" id="dots"></div>
+
+<h2>What is a Route?</h2>
+<p>A route says: <em>"When the user visits this URL, run this code."</em> Think of it as a receptionist who directs visitors to the right room based on what they ask for.</p>
+
+<div class="diagram">
+<div class="diagram-row">
+  <div class="dbox dbox-blue">Browser visits /posts</div>
+  <div class="darrow">→</div>
+  <div class="dbox dbox-accent">routes/web.php</div>
+  <div class="darrow">→</div>
+  <div class="dbox dbox-green">Controller or closure</div>
+</div>
+<div class="diagram-caption">Every URL must have a matching route — otherwise Laravel returns a 404</div>
+</div>
+
+<h2>Route Syntax</h2>
+<pre class="php">
+// routes/web.php
+
+// 1. Simple route — returns plain text
+Route::get('/hello', function () {
+    return 'Hello World!';
+});
+
+// 2. Returns a Blade view
+Route::get('/', function () {
+    return view('welcome');
+});
+
+// 3. Points to a Controller method
+Route::get('/posts', [PostController::class, 'index']);
+
+// 4. Route with a URL parameter (/posts/5)
+Route::get('/posts/{id}', [PostController::class, 'show']);
+
+// 5. Named route — use name in Blade for clean URLs
+Route::get('/about', [PageController::class, 'about'])->name('about');
+</pre>
+<div class="annotations">
+<div class="annotation"><div class="ln">Route::get</div><div class="desc">Responds to HTTP <strong>GET</strong> requests (normal browser visits)</div></div>
+<div class="annotation"><div class="ln">PostController::class</div><div class="desc">Points to the PostController file — must be imported with <strong>use</strong> at top</div></div>
+<div class="annotation"><div class="ln">{id}</div><div class="desc">A wildcard — <strong>/posts/5</strong> passes id=5 into the controller method automatically</div></div>
+<div class="annotation"><div class="ln">->name('about')</div><div class="desc">Lets you use <strong>route('about')</strong> in Blade instead of hardcoded /about URLs</div></div>
+</div>
+
+<h2>HTTP Verbs</h2>
+<div class="two-col">
+<div class="card"><h3>GET &amp; POST</h3><ul class="styled"><li><strong>GET</strong> — retrieve/display data</li><li><strong>POST</strong> — submit a form, create data</li></ul></div>
+<div class="card"><h3>PUT &amp; DELETE</h3><ul class="styled"><li><strong>PUT/PATCH</strong> — update existing data</li><li><strong>DELETE</strong> — remove data</li></ul></div>
+</div>
+
+<h2>Resource Routes — The Magic Shortcut</h2>
+<pre class="php">
+// One line creates 7 routes automatically!
+Route::resource('posts', PostController::class);
+
+// What it generates:
+// GET    /posts             → index   (list all)
+// GET    /posts/create      → create  (show form)
+// POST   /posts             → store   (save new)
+// GET    /posts/{id}        → show    (show one)
+// GET    /posts/{id}/edit   → edit    (edit form)
+// PUT    /posts/{id}        → update  (save changes)
+// DELETE /posts/{id}        → destroy (delete)
+</pre>
+
+<div class="alert alert-tip"><span class="alert-icon">💡</span><div>Run <code>php artisan route:list</code> in the terminal to see ALL your defined routes in a neat table!</div></div>
+
+<div class="exercise-box">
+<div class="exercise-header" onclick="toggleEx(this)">
+  <span>🎯 Mini Exercise — Add a Route</span>
+  <span class="exercise-toggle">▼</span>
+</div>
+<div class="exercise-body">
+<p><strong>Task:</strong> Add a route for <code>/about</code> that returns the text "Welcome to my blog!" and name it <code>'about'</code>.</p>
+<div class="solution-btn" onclick="toggleSol(this)">▶ Reveal Solution</div>
+<div class="solution">
+<pre class="php">Route::get('/about', function () {
+    return 'Welcome to my blog!';
+})->name('about');</pre>
+<div class="alert alert-warning"><span class="alert-icon">⚠️</span><div><strong>Common mistake:</strong> Defining POST routes in HTML forms without <code>@csrf</code>. Laravel will reject the request with a <strong>419 Page Expired</strong> error. Always include <code>@csrf</code> in every form!</div></div>
+</div>
+</div>
+</div>
+`,
+
+controllers: `
+<div class="topic-header">
+  <div class="topic-eyebrow">Chapter 05 — Business Logic</div>
+  <h1>Controllers & Methods</h1>
+  <div class="topic-subtitle">The brains of your application — where decisions get made</div>
+</div>
+<div class="step-dots" id="dots"></div>
+
+<h2>Why Controllers?</h2>
+<p>Instead of stuffing all your logic into <code>routes/web.php</code>, you put it in Controllers — organised PHP classes with dedicated methods. Think of a controller as a department manager who handles specific parts of your app.</p>
+
+<h2>Creating a Controller</h2>
+<pre class="bash">
+# Basic controller
+php artisan make:controller PostController
+
+# With all 7 CRUD methods pre-written
+php artisan make:controller PostController --resource
+</pre>
+
+<h2>A Complete CRUD Controller</h2>
+<pre class="php">
+&lt;?php
+namespace App\Http\Controllers;
+
+use App\Models\Post;
+use Illuminate\Http\Request;
+
+class PostController extends Controller
+{
+    // GET /posts — List all posts
+    public function index()
+    {
+        $posts = Post::all();
+        return view('posts.index', compact('posts'));
+    }
+
+    // GET /posts/{id} — Show one post
+    public function show($id)
+    {
+        $post = Post::findOrFail($id);
+        return view('posts.show', compact('post'));
+    }
+
+    // GET /posts/create — Display the form
+    public function create()
+    {
+        return view('posts.create');
+    }
+
+    // POST /posts — Save a new post
+    public function store(Request $request)
+    {
+        $request->validate([
+            'title' => 'required|max:255',
+            'body'  => 'required',
+        ]);
+
+        Post::create($request->all());
+        return redirect()->route('posts.index');
+    }
+}
+</pre>
+<div class="annotations">
+<div class="annotation"><div class="ln">Post::all()</div><div class="desc">Eloquent method — runs <strong>SELECT * FROM posts</strong> and returns all rows</div></div>
+<div class="annotation"><div class="ln">compact('posts')</div><div class="desc">Shorthand for <strong>['posts' => $posts]</strong> — cleaner way to pass variables to views</div></div>
+<div class="annotation"><div class="ln">findOrFail</div><div class="desc">Finds by ID — if not found, <strong>automatically shows 404</strong> instead of crashing</div></div>
+<div class="annotation"><div class="ln">validate()</div><div class="desc">Checks input rules. If it fails, <strong>automatically redirects back</strong> with errors shown</div></div>
+<div class="annotation"><div class="ln">Post::create()</div><div class="desc">Inserts a new row. Requires columns listed in <strong>$fillable</strong> in the Model</div></div>
+<div class="annotation"><div class="ln">redirect()->route()</div><div class="desc">Sends the user to another page after saving — always redirect after POST!</div></div>
+</div>
+
+<div class="alert alert-tip"><span class="alert-icon">💡</span><div><strong>Rule of thumb:</strong> If a route closure needs more than 2–3 lines of logic, move it to a Controller method. Keep routes clean and thin.</div></div>
+
+<div class="exercise-box">
+<div class="exercise-header" onclick="toggleEx(this)">
+  <span>🎯 Mini Exercise — Build a Controller</span>
+  <span class="exercise-toggle">▼</span>
+</div>
+<div class="exercise-body">
+<p><strong>Task:</strong> Create a <code>PageController</code> with a <code>home()</code> method that returns a view called <code>'home'</code>. Connect it to the <code>/</code> route.</p>
+<div class="solution-btn" onclick="toggleSol(this)">▶ Reveal Solution</div>
+<div class="solution">
+<pre class="bash">php artisan make:controller PageController</pre>
+<pre class="php">// app/Http/Controllers/PageController.php
+public function home() {
+    return view('home');
+}
+
+// routes/web.php
+use App\Http\Controllers\PageController;
+Route::get('/', [PageController::class, 'home']);</pre>
+<div class="alert alert-warning"><span class="alert-icon">⚠️</span><div><strong>Common mistake:</strong> Forgetting <code>use App\Http\Controllers\PostController;</code> at the top of web.php. Always import your controller class or you'll get a class not found error!</div></div>
+</div>
+</div>
+</div>
+`,
+
+blade: `
+<div class="topic-header">
+  <div class="topic-eyebrow">Chapter 06 — Templating</div>
+  <h1>Blade Templates & Views</h1>
+  <div class="topic-subtitle">Clean, powerful HTML with Laravel's elegant templating engine</div>
+</div>
+<div class="step-dots" id="dots"></div>
+
+<h2>What is Blade?</h2>
+<p>Blade is Laravel's templating engine. It lets you write HTML with special <code>@</code> directives and <code>{{ }}</code> tags instead of messy raw PHP mixed into HTML. Files end in <code>.blade.php</code>.</p>
+
+<div class="two-col">
+<div class="card"><h3>❌ Raw PHP (ugly)</h3>
+<pre class="php" style="margin:0;font-size:12px">&lt;?php foreach($posts as $p): ?&gt;
+  &lt;h2&gt;&lt;?= htmlspecialchars($p['title']) ?&gt;&lt;/h2&gt;
+  &lt;?php if($p['published']): ?&gt;
+    &lt;span&gt;Live&lt;/span&gt;
+  &lt;?php endif; ?&gt;
+&lt;?php endforeach; ?&gt;</pre></div>
+<div class="card"><h3>✅ Blade (clean)</h3>
+<pre class="blade" style="margin:0;font-size:12px">@foreach($posts as $post)
+  &lt;h2&gt;{{ $post->title }}&lt;/h2&gt;
+  @if($post->published)
+    &lt;span&gt;Live&lt;/span&gt;
+  @endif
+@endforeach</pre></div>
+</div>
+
+<h2>Essential Blade Syntax</h2>
+<pre class="blade">
+{{-- Display variable (auto-escapes for security) --}}
+{{ $post->title }}
+
+{{-- Unescaped HTML (trusted content only!) --}}
+{!! $post->body !!}
+
+{{-- If / elseif / else --}}
+@if($user->isAdmin())
+    &lt;span&gt;Admin&lt;/span&gt;
+@elseif($user->age > 18)
+    &lt;span&gt;Adult&lt;/span&gt;
+@else
+    &lt;span&gt;Guest&lt;/span&gt;
+@endif
+
+{{-- Loop with empty fallback --}}
+@forelse($posts as $post)
+    &lt;h2&gt;{{ $post->title }}&lt;/h2&gt;
+@empty
+    &lt;p&gt;No posts found.&lt;/p&gt;
+@endforelse
+
+{{-- Auth checks --}}
+@auth
+    &lt;p&gt;Hello, {{ auth()->user()->name }}!&lt;/p&gt;
+@endauth
+
+@guest
+    &lt;a href="/login"&gt;Please login&lt;/a&gt;
+@endguest
+</pre>
+
+<h2>Layouts — Stop Copying Your Header!</h2>
+<p>Create one master layout and reuse it across all pages:</p>
+
+<h3>resources/views/layouts/app.blade.php</h3>
+<pre class="blade">
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+    &lt;title&gt;@yield('title', 'My Blog')&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;nav&gt;
+        &lt;a href="/"&gt;Home&lt;/a&gt; | &lt;a href="/posts"&gt;Posts&lt;/a&gt;
+    &lt;/nav&gt;
+
+    &lt;main&gt;
+        @yield('content')   {{-- Child views fill this slot --}}
+    &lt;/main&gt;
+
+    &lt;footer&gt;&amp;copy; My Blog 2024&lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre>
+
+<h3>resources/views/posts/index.blade.php</h3>
+<pre class="blade">
+@extends('layouts.app')         {{-- Use the layout --}}
+
+@section('title', 'All Posts')  {{-- Set the page title --}}
+
+@section('content')             {{-- Fill the content slot --}}
+    &lt;h1&gt;All Blog Posts&lt;/h1&gt;
+    @forelse($posts as $post)
+        &lt;article&gt;
+            &lt;h2&gt;{{ $post->title }}&lt;/h2&gt;
+            &lt;a href="{{ route('posts.show', $post->id) }}"&gt;Read more →&lt;/a&gt;
+        &lt;/article&gt;
+    @empty
+        &lt;p&gt;No posts yet!&lt;/p&gt;
+    @endforelse
+@endsection
+</pre>
+<div class="annotations">
+<div class="annotation"><div class="ln">@extends</div><div class="desc">Wraps this view inside the specified <strong>layout</strong> — inherit the full HTML structure</div></div>
+<div class="annotation"><div class="ln">@section</div><div class="desc">Fills a <strong>@yield</strong> slot in the layout — this is where your page content goes</div></div>
+<div class="annotation"><div class="ln">route('posts.show', $post->id)</div><div class="desc">Generates <strong>/posts/5</strong> from the named route — never hardcode URLs!</div></div>
+</div>
+
+<div class="exercise-box">
+<div class="exercise-header" onclick="toggleEx(this)">
+  <span>🎯 Mini Exercise — Build a Layout</span>
+  <span class="exercise-toggle">▼</span>
+</div>
+<div class="exercise-body">
+<p><strong>Task:</strong> Create a layout with a header/footer, then a view that extends it, displaying "Hello, World!" in the content section.</p>
+<div class="solution-btn" onclick="toggleSol(this)">▶ Reveal Solution</div>
+<div class="solution">
+<pre class="blade">{{-- layouts/app.blade.php --}}
+&lt;body&gt;
+  &lt;header&gt;My Site&lt;/header&gt;
+  @yield('content')
+  &lt;footer&gt;Footer&lt;/footer&gt;
+&lt;/body&gt;
+
+{{-- home.blade.php --}}
+@extends('layouts.app')
+@section('content')
+  &lt;h1&gt;Hello, World!&lt;/h1&gt;
+@endsection</pre>
+<div class="alert alert-warning"><span class="alert-icon">⚠️</span><div><strong>Common mistake:</strong> Using <code>{!! !!}</code> for user-submitted content. This allows XSS attacks! Always use <code>{{ }}</code> for any user data — it escapes HTML automatically.</div></div>
+</div>
+</div>
+</div>
+`,
+
+models: `
+<div class="topic-header">
+  <div class="topic-eyebrow">Chapter 07 — Data Layer</div>
+  <h1>Models & Eloquent ORM</h1>
+  <div class="topic-subtitle">Talking to your database the elegant way — no raw SQL needed</div>
+</div>
+<div class="step-dots" id="dots"></div>
+
+<h2>What is Eloquent?</h2>
+<p>Eloquent is Laravel's ORM (Object-Relational Mapper). It maps database tables to PHP classes, so you work with objects instead of writing SQL strings. Each row in the table becomes a PHP object with properties.</p>
+
+<div class="diagram">
+<div class="diagram-row">
+  <div class="dbox dbox-accent">Post (PHP Class)</div>
+  <div class="darrow">↔</div>
+  <div class="dbox dbox-green">posts (MySQL Table)</div>
+</div>
+<div class="diagram-row" style="margin-top:12px">
+  <div class="dbox dbox-blue">$post->title</div>
+  <div class="darrow">↔</div>
+  <div class="dbox dbox-blue">title column</div>
+</div>
+<div class="diagram-caption">Model name = singular (Post) → Table name = plural (posts) — automatic!</div>
+</div>
+
+<h2>The Model File</h2>
+<pre class="php">
+&lt;?php
+namespace App\Models;
+use Illuminate\Database\Eloquent\Model;
+
+class Post extends Model
+{
+    // Columns allowed to be mass-assigned
+    protected $fillable = ['title', 'body', 'user_id'];
+
+    // Relationship: post belongs to a user
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    // Relationship: post has many comments
+    public function comments()
+    {
+        return $this->hasMany(Comment::class);
+    }
+}
+</pre>
+
+<h2>Your Eloquent Query Toolkit</h2>
+<pre class="php">
+// Get everything
+$posts = Post::all();
+
+// Newest 10 posts
+$posts = Post::latest()->take(10)->get();
+
+// Find by ID — 404 if missing
+$post = Post::findOrFail(5);
+
+// Search
+$post = Post::where('title', 'My First Post')->first();
+
+// Multiple conditions
+$posts = Post::where('user_id', 1)
+             ->where('published', true)
+             ->orderBy('created_at', 'desc')
+             ->get();
+
+// Create a new row
+$post = Post::create([
+    'title'   => 'Hello World',
+    'body'    => 'My first post content.',
+    'user_id' => auth()->id(),
+]);
+
+// Update
+$post->update(['title' => 'Updated Title']);
+
+// Delete
+$post->delete();
+
+// Count
+$count = Post::count();
+
+// Use relationships (no manual JOIN needed!)
+$user = User::find(1);
+$posts = $user->posts;           // All posts by user 1
+
+$post = Post::find(5);
+$author = $post->user;           // The author of post 5
+$comments = $post->comments;     // All comments on post 5
+</pre>
+
+<div class="alert alert-tip"><span class="alert-icon">💡</span><div>Eloquent relationships (<code>hasMany</code>, <code>belongsTo</code>) let you replace complex SQL JOINs with clean, readable PHP. They're one of Laravel's best features.</div></div>
+
+<div class="exercise-box">
+<div class="exercise-header" onclick="toggleEx(this)">
+  <span>🎯 Mini Exercise — Write Eloquent Queries</span>
+  <span class="exercise-toggle">▼</span>
+</div>
+<div class="exercise-body">
+<p><strong>Task:</strong> Write Eloquent code to: (1) get all published posts, (2) create a new post, (3) delete the post with ID 3.</p>
+<div class="solution-btn" onclick="toggleSol(this)">▶ Reveal Solution</div>
+<div class="solution">
+<pre class="php">// 1. All published posts
+$posts = Post::where('published', true)->get();
+
+// 2. Create a new post
+Post::create([
+    'title'   => 'New Post',
+    'body'    => 'Post content here.',
+    'user_id' => auth()->id(),
+]);
+
+// 3. Delete post with ID 3
+Post::findOrFail(3)->delete();</pre>
+<div class="alert alert-warning"><span class="alert-icon">⚠️</span><div><strong>Common mistake:</strong> Not adding columns to <code>$fillable</code> before using <code>Post::create()</code>. You'll get a <strong>MassAssignmentException</strong>. Always declare $fillable in your Model!</div></div>
+</div>
+</div>
+</div>
+`,
+
+migrations: `
+<div class="topic-header">
+  <div class="topic-eyebrow">Chapter 08 — Database Setup</div>
+  <h1>Migrations & Seeders</h1>
+  <div class="topic-subtitle">Version control for your database — keep your team in sync</div>
+</div>
+<div class="step-dots" id="dots"></div>
+
+<h2>What are Migrations?</h2>
+<p>A migration is a PHP file that defines what your database tables look like. Instead of manually creating tables in phpMyAdmin, you write migration files that anyone on your team can run with one command.</p>
+
+<div class="diagram">
+<div class="diagram-row">
+  <div class="dbox dbox-blue">Migration PHP file</div>
+  <div class="darrow">→</div>
+  <div class="dbox dbox-accent">php artisan migrate</div>
+  <div class="darrow">→</div>
+  <div class="dbox dbox-green">Table created in DB ✅</div>
+</div>
+<div class="diagram-caption">Migration files are like Git commits — they track every change to your database schema</div>
+</div>
+
+<h2>Creating and Writing a Migration</h2>
+<pre class="bash">
+php artisan make:migration create_posts_table
+# Creates: database/migrations/2024_01_01_000000_create_posts_table.php
+</pre>
+<pre class="php">
+&lt;?php
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('posts', function (Blueprint $table) {
+            $table->id();                                     // Auto-increment PK
+            $table->string('title');                          // VARCHAR(255)
+            $table->text('body');                             // TEXT column
+            $table->boolean('published')->default(false);     // BOOLEAN
+            $table->foreignId('user_id')->constrained();      // FK to users table
+            $table->timestamps();                             // created_at, updated_at
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('posts');   // Undo: drop the table
+    }
+};
+</pre>
+<div class="annotations">
+<div class="annotation"><div class="ln">up()</div><div class="desc">Runs when you execute <strong>php artisan migrate</strong> — creates the table</div></div>
+<div class="annotation"><div class="ln">$table->id()</div><div class="desc">Creates an auto-incrementing <strong>BIGINT UNSIGNED</strong> primary key column</div></div>
+<div class="annotation"><div class="ln">foreignId()->constrained()</div><div class="desc">Creates a foreign key linking <strong>user_id</strong> to the <strong>users.id</strong> column</div></div>
+<div class="annotation"><div class="ln">timestamps()</div><div class="desc">Adds <strong>created_at</strong> and <strong>updated_at</strong> — Laravel auto-manages these</div></div>
+<div class="annotation"><div class="ln">down()</div><div class="desc">Runs on rollback — always the <strong>opposite</strong> of up()</div></div>
+</div>
+
+<h2>Running Migrations</h2>
+<pre class="bash">
+php artisan migrate            # Run all pending migrations
+php artisan migrate:rollback   # Undo the last batch
+php artisan migrate:fresh      # Drop ALL tables and re-run everything
+php artisan migrate:status     # See which migrations have run
+</pre>
+
+<h2>Seeders — Fill Your Database with Test Data</h2>
+<pre class="bash">php artisan make:seeder PostSeeder</pre>
+<pre class="php">
+// database/seeders/PostSeeder.php
+public function run(): void
+{
+    // Manual seeding
+    Post::create([
+        'title'   => 'First Post',
+        'body'    => 'This is my first blog post!',
+        'user_id' => 1,
+    ]);
+
+    // Or use Factories for mass fake data
+    Post::factory()->count(50)->create();
+}
+</pre>
+<pre class="bash">
+php artisan db:seed --class=PostSeeder   # Run one seeder
+php artisan migrate:fresh --seed          # Fresh start + all seeders
+</pre>
+
+<div class="alert alert-warning"><span class="alert-icon">⚠️</span><div><strong>DANGER:</strong> Never run <code>migrate:fresh</code> on a production server — it drops ALL tables and deletes ALL data permanently. Use <code>migrate</code> on production.</div></div>
+
+<div class="exercise-box">
+<div class="exercise-header" onclick="toggleEx(this)">
+  <span>🎯 Mini Exercise — Write a Migration</span>
+  <span class="exercise-toggle">▼</span>
+</div>
+<div class="exercise-body">
+<p><strong>Task:</strong> Write a migration for a <code>comments</code> table with: id, body (text), post_id (foreign key), and timestamps.</p>
+<div class="solution-btn" onclick="toggleSol(this)">▶ Reveal Solution</div>
+<div class="solution">
+<pre class="php">Schema::create('comments', function (Blueprint $table) {
+    $table->id();
+    $table->text('body');
+    $table->foreignId('post_id')
+          ->constrained()
+          ->onDelete('cascade'); // Delete comments if post deleted
+    $table->timestamps();
+});</pre>
+</div>
+</div>
+</div>
+`,
+
+forms: `
+<div class="topic-header">
+  <div class="topic-eyebrow">Chapter 09 — User Input</div>
+  <h1>Forms & Validation</h1>
+  <div class="topic-subtitle">Accepting user input safely — never trust what users submit</div>
+</div>
+<div class="step-dots" id="dots"></div>
+
+<h2>The Complete Form Flow</h2>
+<div class="diagram">
+<div class="diagram-row">
+  <div class="dbox dbox-blue">User fills form</div>
+  <div class="darrow">→</div>
+  <div class="dbox dbox-amber">POST /posts</div>
+  <div class="darrow">→</div>
+  <div class="dbox dbox-red">Controller validates</div>
+</div>
+<div class="diagram-row" style="margin-top:10px">
+  <div class="dbox dbox-green">Redirect + success msg</div>
+  <div class="darrow">←</div>
+  <div class="dbox dbox-green">Save to database</div>
+  <div style="margin-left:6px;margin-right:6px;color:var(--muted)">OR</div>
+  <div class="dbox dbox-red">Back + error messages</div>
+</div>
+<div class="diagram-caption">Validation failure auto-redirects back with errors and preserves the user's input</div>
+</div>
+
+<h2>The Form (Blade)</h2>
+<pre class="blade">
+&lt;!-- resources/views/posts/create.blade.php --&gt;
+&lt;form action="{{ route('posts.store') }}" method="POST"&gt;
+    @csrf  {{-- REQUIRED: Adds hidden security token --}}
+
+    &lt;div&gt;
+        &lt;label&gt;Title&lt;/label&gt;
+        &lt;input type="text" name="title" value="{{ old('title') }}"&gt;
+        @error('title')
+            &lt;span class="error"&gt;{{ $message }}&lt;/span&gt;
+        @enderror
+    &lt;/div&gt;
+
+    &lt;div&gt;
+        &lt;label&gt;Body&lt;/label&gt;
+        &lt;textarea name="body"&gt;{{ old('body') }}&lt;/textarea&gt;
+        @error('body')
+            &lt;span class="error"&gt;{{ $message }}&lt;/span&gt;
+        @enderror
+    &lt;/div&gt;
+
+    &lt;button type="submit"&gt;Publish Post&lt;/button&gt;
+&lt;/form&gt;
+</pre>
+<div class="annotations">
+<div class="annotation"><div class="ln">@csrf</div><div class="desc">Inserts a hidden security token — <strong>required in every form</strong> or Laravel returns 419</div></div>
+<div class="annotation"><div class="ln">old('title')</div><div class="desc">Re-fills the input after failed validation — saves the user from retyping everything</div></div>
+<div class="annotation"><div class="ln">@error('title')</div><div class="desc">Displays the validation error message for that specific field only</div></div>
+</div>
+
+<h2>Validation in the Controller</h2>
+<pre class="php">
+public function store(Request $request)
+{
+    $validated = $request->validate([
+        'title' => 'required|min:5|max:255',
+        'body'  => 'required|min:20',
+        'image' => 'nullable|image|max:2048',  // optional, 2MB limit
+    ]);
+
+    // If validation fails, Laravel AUTOMATICALLY:
+    // 1. Redirects user back to the form
+    // 2. Flashes error messages to the session
+    // 3. Preserves old input (so old() works)
+
+    // If we reach here — data is valid!
+    Post::create($validated);
+
+    return redirect()->route('posts.index')
+                     ->with('success', 'Post published successfully!');
+}
+</pre>
+
+<h2>Common Validation Rules</h2>
+<div class="two-col">
+<div class="card"><ul class="styled">
+<li><code>required</code> — must not be empty</li>
+<li><code>min:5</code> — at least 5 characters</li>
+<li><code>max:255</code> — max 255 characters</li>
+<li><code>email</code> — valid email format</li>
+</ul></div>
+<div class="card"><ul class="styled">
+<li><code>unique:users</code> — not in users table</li>
+<li><code>confirmed</code> — matches field_confirmation</li>
+<li><code>integer</code> — must be a number</li>
+<li><code>nullable</code> — field is optional</li>
+</ul></div>
+</div>
+
+<div class="exercise-box">
+<div class="exercise-header" onclick="toggleEx(this)">
+  <span>🎯 Mini Exercise — Write Validation Rules</span>
+  <span class="exercise-toggle">▼</span>
+</div>
+<div class="exercise-body">
+<p><strong>Task:</strong> Write validation rules for a registration form: name (required, max 100), email (required, valid email, unique in users table), password (required, min 8, must be confirmed).</p>
+<div class="solution-btn" onclick="toggleSol(this)">▶ Reveal Solution</div>
+<div class="solution">
+<pre class="php">$request->validate([
+    'name'     => 'required|max:100',
+    'email'    => 'required|email|unique:users',
+    'password' => 'required|min:8|confirmed',
+]);</pre>
+<div class="alert alert-warning"><span class="alert-icon">⚠️</span><div><strong>Common mistake:</strong> Forgetting <code>@csrf</code> in the form. You'll get a <strong>419 Page Expired</strong> error. Include it as the very first line inside every <code>&lt;form&gt;</code> tag!</div></div>
+</div>
+</div>
+</div>
+`,
+
+auth: `
+<div class="topic-header">
+  <div class="topic-eyebrow">Chapter 10 — Security</div>
+  <h1>Authentication</h1>
+  <div class="topic-subtitle">Login, logout, and protecting pages — the right way</div>
+</div>
+<div class="step-dots" id="dots"></div>
+
+<h2>Laravel Breeze — Complete Auth in Minutes</h2>
+<pre class="bash">
+# Install Breeze
+composer require laravel/breeze --dev
+php artisan breeze:install blade
+npm install && npm run dev
+php artisan migrate
+
+# You instantly get:
+# /register  — sign up page
+# /login     — login page
+# /logout    — logout route
+# /dashboard — protected dashboard
+</pre>
+
+<h2>Understanding Auth Internals</h2>
+<pre class="php">
+use Illuminate\Support\Facades\Auth;
+
+// ── Login ──────────────────────────────────────
+public function login(Request $request)
+{
+    $credentials = $request->validate([
+        'email'    => 'required|email',
+        'password' => 'required',
+    ]);
+
+    if (Auth::attempt($credentials)) {
+        $request->session()->regenerate();    // Security: prevent session fixation
+        return redirect()->intended('/dashboard');
+    }
+
+    return back()->withErrors([
+        'email' => 'The provided credentials are incorrect.',
+    ]);
+}
+
+// ── Logout ─────────────────────────────────────
+public function logout(Request $request)
+{
+    Auth::logout();
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+    return redirect('/');
+}
+
+// ── Register ───────────────────────────────────
+public function register(Request $request)
+{
+    $validated = $request->validate([
+        'name'     => 'required|max:255',
+        'email'    => 'required|email|unique:users',
+        'password' => 'required|min:8|confirmed',
+    ]);
+
+    $user = User::create([
+        'name'     => $validated['name'],
+        'email'    => $validated['email'],
+        'password' => bcrypt($validated['password']),  // Always hash!
+    ]);
+
+    Auth::login($user);
+    return redirect('/dashboard');
+}
+</pre>
+<div class="annotations">
+<div class="annotation"><div class="ln">Auth::attempt()</div><div class="desc">Checks email/password against DB — returns <strong>true</strong> if correct and logs user in</div></div>
+<div class="annotation"><div class="ln">session()->regenerate()</div><div class="desc">Prevents <strong>session fixation attacks</strong> — always call this after login</div></div>
+<div class="annotation"><div class="ln">bcrypt()</div><div class="desc">One-way password hashing — <strong>NEVER store plain-text passwords!</strong></div></div>
+</div>
+
+<h2>Protecting Routes & Views</h2>
+<pre class="php">
+// Protect a group of routes — redirect to /login if not authenticated
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index']);
+    Route::resource('posts', PostController::class);
+});
+</pre>
+<pre class="blade">
+{{-- In Blade --}}
+@auth
+    &lt;p&gt;Welcome back, {{ auth()->user()->name }}!&lt;/p&gt;
+    &lt;form action="/logout" method="POST"&gt;
+        @csrf
+        &lt;button type="submit"&gt;Logout&lt;/button&gt;
+    &lt;/form&gt;
+@endauth
+
+@guest
+    &lt;a href="/login"&gt;Sign In&lt;/a&gt;
+@endguest
+</pre>
+
+<div class="alert alert-tip"><span class="alert-icon">💡</span><div>Any route wrapped in <code>middleware('auth')</code> automatically redirects unauthenticated visitors to <code>/login</code>. No manual checks needed!</div></div>
+
+<div class="exercise-box">
+<div class="exercise-header" onclick="toggleEx(this)">
+  <span>🎯 Mini Exercise — Protect a Route</span>
+  <span class="exercise-toggle">▼</span>
+</div>
+<div class="exercise-body">
+<p><strong>Task:</strong> Protect the <code>/write</code> route so only logged-in users can access it. Show the user's name in the view.</p>
+<div class="solution-btn" onclick="toggleSol(this)">▶ Reveal Solution</div>
+<div class="solution">
+<pre class="php">// routes/web.php
+Route::get('/write', [PostController::class, 'create'])
+     ->middleware('auth');</pre>
+<pre class="blade">{{-- In the view --}}
+@auth
+    &lt;p&gt;Writing as: {{ auth()->user()->name }}&lt;/p&gt;
+@endauth</pre>
+<div class="alert alert-warning"><span class="alert-icon">⚠️</span><div><strong>Common mistake:</strong> Storing passwords with MD5 or plain text. Always use <code>bcrypt()</code> or <code>Hash::make()</code>. Laravel Breeze handles this automatically!</div></div>
+</div>
+</div>
+</div>
+`,
+
+crud: `
+<div class="topic-header">
+  <div class="topic-eyebrow">Chapter 11 — Core Operations</div>
+  <h1>CRUD Operations</h1>
+  <div class="topic-subtitle">Create, Read, Update, Delete — the foundation of every web app</div>
+</div>
+<div class="step-dots" id="dots"></div>
+
+<h2>CRUD at a Glance</h2>
+<div class="diagram">
+<div class="diagram-row">
+  <div class="dbox dbox-green">Create → POST /posts</div>
+  <div class="dbox dbox-blue">Read → GET /posts</div>
+  <div class="dbox dbox-amber">Update → PUT /posts/{id}</div>
+  <div class="dbox dbox-red">Delete → DELETE /posts/{id}</div>
+</div>
+</div>
+
+<h2>Complete CRUD Controller</h2>
+<pre class="php">
+class PostController extends Controller
+{
+    // READ all — GET /posts
+    public function index()
+    {
+        $posts = Post::latest()->paginate(10);   // Auto pagination!
+        return view('posts.index', compact('posts'));
+    }
+
+    // READ one — GET /posts/{post}
+    public function show(Post $post)  // Route Model Binding — auto-fetches!
+    {
+        return view('posts.show', compact('post'));
+    }
+
+    // CREATE form — GET /posts/create
+    public function create()
+    {
+        return view('posts.create');
+    }
+
+    // CREATE save — POST /posts
+    public function store(Request $request)
+    {
+        $request->validate(['title' => 'required', 'body' => 'required']);
+        auth()->user()->posts()->create($request->only('title', 'body'));
+        return redirect()->route('posts.index')->with('success', 'Post created!');
+    }
+
+    // UPDATE form — GET /posts/{post}/edit
+    public function edit(Post $post)
+    {
+        abort_if($post->user_id !== auth()->id(), 403); // Only owner can edit!
+        return view('posts.edit', compact('post'));
+    }
+
+    // UPDATE save — PUT /posts/{post}
+    public function update(Request $request, Post $post)
+    {
+        abort_if($post->user_id !== auth()->id(), 403);
+        $request->validate(['title' => 'required', 'body' => 'required']);
+        $post->update($request->only('title', 'body'));
+        return redirect()->route('posts.show', $post)->with('success', 'Updated!');
+    }
+
+    // DELETE — DELETE /posts/{post}
+    public function destroy(Post $post)
+    {
+        abort_if($post->user_id !== auth()->id(), 403);
+        $post->delete();
+        return redirect()->route('posts.index')->with('success', 'Post deleted.');
+    }
+}
+</pre>
+<div class="annotations">
+<div class="annotation"><div class="ln">Post $post (param)</div><div class="desc"><strong>Route Model Binding</strong> — Laravel auto-fetches Post from the URL {id}. No findOrFail needed!</div></div>
+<div class="annotation"><div class="ln">paginate(10)</div><div class="desc">Splits results into pages of 10. Add <strong>{{ $posts->links() }}</strong> in Blade for page buttons.</div></div>
+<div class="annotation"><div class="ln">abort_if()</div><div class="desc">Shows <strong>403 Forbidden</strong> if condition is true — clean authorization check in one line</div></div>
+</div>
+
+<h2>Edit & Delete Forms</h2>
+<pre class="blade">
+{{-- Edit form --}}
+&lt;form action="{{ route('posts.update', $post) }}" method="POST"&gt;
+    @csrf
+    @method('PUT')   {{-- HTML only supports GET/POST — spoof PUT --}}
+    &lt;input name="title" value="{{ $post->title }}"&gt;
+    &lt;textarea name="body"&gt;{{ $post->body }}&lt;/textarea&gt;
+    &lt;button type="submit"&gt;Save Changes&lt;/button&gt;
+&lt;/form&gt;
+
+{{-- Delete button --}}
+&lt;form action="{{ route('posts.destroy', $post) }}" method="POST"
+      onsubmit="return confirm('Delete this post?')"&gt;
+    @csrf
+    @method('DELETE')
+    &lt;button type="submit"&gt;Delete Post&lt;/button&gt;
+&lt;/form&gt;
+
+{{-- Show flash messages --}}
+@if(session('success'))
+    &lt;div class="success-banner"&gt;{{ session('success') }}&lt;/div&gt;
+@endif
+</pre>
+<div class="annotations">
+<div class="annotation"><div class="ln">@method('PUT')</div><div class="desc">HTML forms only support GET and POST — Blade adds a hidden field to <strong>spoof PUT/DELETE</strong></div></div>
+</div>
+
+<div class="exercise-box">
+<div class="exercise-header" onclick="toggleEx(this)">
+  <span>🎯 Mini Exercise — Complete the Destroy Method</span>
+  <span class="exercise-toggle">▼</span>
+</div>
+<div class="exercise-body">
+<p><strong>Task:</strong> Complete the <code>destroy</code> method to delete the post and redirect to the posts list with the message "Post deleted successfully".</p>
+<div class="solution-btn" onclick="toggleSol(this)">▶ Reveal Solution</div>
+<div class="solution">
+<pre class="php">public function destroy(Post $post)
+{
+    abort_if($post->user_id !== auth()->id(), 403);
+    $post->delete();
+    return redirect()->route('posts.index')
+                     ->with('success', 'Post deleted successfully');
+}</pre>
+<div class="alert alert-warning"><span class="alert-icon">⚠️</span><div><strong>Common mistake:</strong> Forgetting <code>@method('PUT')</code> or <code>@method('DELETE')</code> in forms. Without it, the request arrives as POST and hits the wrong route — resulting in a 404!</div></div>
+</div>
+</div>
+</div>
+`,
+
+middleware: `
+<div class="topic-header">
+  <div class="topic-eyebrow">Chapter 12 — Request Filters</div>
+  <h1>Middleware</h1>
+  <div class="topic-subtitle">Filters that run before your request reaches the controller</div>
+</div>
+<div class="step-dots" id="dots"></div>
+
+<h2>The Airport Security Analogy</h2>
+<p>Middleware is like airport security checkpoints. Before you reach your gate (controller), every passenger (request) passes through checkpoints. Each one can let you through, turn you away, or modify something about you.</p>
+
+<div class="diagram">
+<div class="diagram-row">
+  <div class="dbox dbox-blue">Request arrives</div>
+  <div class="darrow">→</div>
+  <div class="dbox dbox-amber">auth middleware</div>
+  <div class="darrow">→</div>
+  <div class="dbox dbox-amber">log middleware</div>
+  <div class="darrow">→</div>
+  <div class="dbox dbox-green">Controller</div>
+</div>
+<div class="diagram-caption">Each middleware runs in sequence — any one of them can block the request</div>
+</div>
+
+<h2>Built-In Middleware</h2>
+<pre class="php">
+// Only logged-in users
+Route::get('/dashboard', ...)->middleware('auth');
+
+// Only guests (redirect logged-in users away from login page)
+Route::get('/login', ...)->middleware('guest');
+
+// Must be logged in AND email verified
+Route::get('/write', ...)->middleware(['auth', 'verified']);
+</pre>
+
+<h2>Creating Custom Middleware</h2>
+<pre class="bash">php artisan make:middleware CheckAdmin</pre>
+<pre class="php">
+// app/Http/Middleware/CheckAdmin.php
+public function handle(Request $request, Closure $next)
+{
+    // Check if user is logged in and is an admin
+    if (!auth()->check() || !auth()->user()->is_admin) {
+        abort(403, 'Admins only. Access denied.');
+    }
+
+    // All good — pass the request along
+    return $next($request);
+}
+</pre>
+<div class="annotations">
+<div class="annotation"><div class="ln">handle()</div><div class="desc">Called for <strong>every request</strong> that passes through this middleware</div></div>
+<div class="annotation"><div class="ln">abort(403)</div><div class="desc">Stops the request immediately and displays a <strong>403 Forbidden</strong> error page</div></div>
+<div class="annotation"><div class="ln">$next($request)</div><div class="desc">Passes the request to the <strong>next middleware or controller</strong> — must call this to continue!</div></div>
+</div>
+
+<h2>Registering & Applying Middleware</h2>
+<pre class="php">
+// bootstrap/app.php (Laravel 11+)
+->withMiddleware(function (Middleware $middleware) {
+    $middleware->alias([
+        'admin' => \App\Http\Middleware\CheckAdmin::class,
+    ]);
+})
+
+// Use in routes
+Route::get('/admin', [AdminController::class, 'index'])
+     ->middleware('admin');
+
+// Apply to a group of routes
+Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
+    Route::get('/dashboard', [AdminController::class, 'dashboard']);
+    Route::resource('/users', UserController::class);
+});
+</pre>
+
+<div class="exercise-box">
+<div class="exercise-header" onclick="toggleEx(this)">
+  <span>🎯 Mini Exercise — Log Middleware</span>
+  <span class="exercise-toggle">▼</span>
+</div>
+<div class="exercise-body">
+<p><strong>Task:</strong> Create a <code>LogVisit</code> middleware that logs the visited URL before passing the request through.</p>
+<div class="solution-btn" onclick="toggleSol(this)">▶ Reveal Solution</div>
+<div class="solution">
+<pre class="php">public function handle(Request $request, Closure $next)
+{
+    \Log::info('Visited: ' . $request->url());
+    return $next($request);  // Must return this!
+}</pre>
+<div class="alert alert-warning"><span class="alert-icon">⚠️</span><div><strong>Common mistake:</strong> Forgetting to <code>return $next($request)</code> — the request gets stuck in an infinite hang. Always pass the request along unless you intend to block it!</div></div>
+</div>
+</div>
+</div>
+`,
+
+sessions: `
+<div class="topic-header">
+  <div class="topic-eyebrow">Chapter 13 — State Management</div>
+  <h1>Sessions, Cookies & Tokens</h1>
+  <div class="topic-subtitle">Remembering users across multiple requests</div>
+</div>
+<div class="step-dots" id="dots"></div>
+
+<h2>Understanding the Difference</h2>
+<div class="two-col">
+<div class="card"><h3>🗂️ Session</h3><p>Data stored <strong>on the server</strong>. A session ID cookie is sent to the browser. Secure — data never leaves your server. Expires when the browser closes (by default).</p></div>
+<div class="card"><h3>🍪 Cookie</h3><p>Data stored <strong>in the browser</strong>. Sent with every request automatically. Can expire after days or months. Good for "Remember Me" features.</p></div>
+</div>
+<div class="card"><h3>🔑 Token (API)</h3><p>Used for API authentication (no cookies). A long random string sent in request headers. Laravel Sanctum manages these for SPA and mobile apps.</p></div>
+
+<h2>Working with Sessions</h2>
+<pre class="php">
+// Store a value
+session(['user_theme' => 'dark']);
+
+// Retrieve a value
+$theme = session('user_theme');            // 'dark'
+$theme = session('user_theme', 'light');   // with default
+
+// Flash message — lasts for ONLY one request (perfect for "success!")
+session()->flash('success', 'Post created!');
+
+// Remove one key
+session()->forget('user_theme');
+
+// Clear everything
+session()->flush();
+</pre>
+
+<h2>Flash Messages in Blade</h2>
+<pre class="blade">
+{{-- Show the message if it exists --}}
+@if(session('success'))
+    &lt;div class="alert success"&gt;
+        ✅ {{ session('success') }}
+    &lt;/div&gt;
+@endif
+
+@if(session('error'))
+    &lt;div class="alert error"&gt;
+        ❌ {{ session('error') }}
+    &lt;/div&gt;
+@endif
+</pre>
+
+<h2>Working with Cookies</h2>
+<pre class="php">
+use Illuminate\Support\Facades\Cookie;
+
+// Set a cookie lasting 60 minutes
+Cookie::queue('theme', 'dark', 60);
+
+// Read a cookie from the current request
+$theme = request()->cookie('theme');
+
+// Delete a cookie
+Cookie::queue(Cookie::forget('theme'));
+</pre>
+
+<h2>CSRF Tokens — Form Security</h2>
+<pre class="blade">
+{{-- In every HTML form --}}
+@csrf
+
+{{-- What Blade generates (a hidden input): --}}
+&lt;input type="hidden" name="_token" value="abc123randomstring..."&gt;
+
+{{-- For AJAX requests in JavaScript --}}
+&lt;meta name="csrf-token" content="{{ csrf_token() }}"&gt;
+</pre>
+
+<div class="alert alert-info"><span class="alert-icon">🔐</span><div>CSRF (Cross-Site Request Forgery) protection prevents hackers from tricking users into submitting forms from other websites. The token proves the request originated from YOUR app.</div></div>
+
+<div class="exercise-box">
+<div class="exercise-header" onclick="toggleEx(this)">
+  <span>🎯 Mini Exercise — Use Sessions</span>
+  <span class="exercise-toggle">▼</span>
+</div>
+<div class="exercise-body">
+<p><strong>Task:</strong> Store the user's favourite colour in the session in a controller, then display it in a Blade view.</p>
+<div class="solution-btn" onclick="toggleSol(this)">▶ Reveal Solution</div>
+<div class="solution">
+<pre class="php">// Controller
+session(['fav_colour' => 'blue']);</pre>
+<pre class="blade">{{-- Blade view --}}
+&lt;p&gt;Your favourite colour: {{ session('fav_colour') }}&lt;/p&gt;</pre>
+<div class="alert alert-warning"><span class="alert-icon">⚠️</span><div><strong>Common mistake:</strong> Storing sensitive data (passwords, card numbers) in sessions or cookies. Sessions are for temporary preferences and state — never for sensitive information!</div></div>
+</div>
+</div>
+</div>
+`,
+
+artisan: `
+<div class="topic-header">
+  <div class="topic-eyebrow">Chapter 14 — CLI Tool</div>
+  <h1>Artisan Commands</h1>
+  <div class="topic-subtitle">Laravel's built-in CLI — your most-used development companion</div>
+</div>
+<div class="step-dots" id="dots"></div>
+
+<h2>What is Artisan?</h2>
+<p>Artisan is Laravel's command-line interface. Instead of manually creating files and writing boilerplate, you run commands and Artisan generates perfectly structured code instantly. Think of it as a coding assistant built into the framework.</p>
+
+<h2>Commands You'll Use Every Day</h2>
+<pre class="bash">
+# ── INFORMATION ─────────────────────────────────
+php artisan list               # List every available command
+php artisan route:list         # See all defined routes in a table
+php artisan migrate:status     # Check which migrations have run
+
+# ── GENERATING FILES ────────────────────────────
+php artisan make:model Post                    # Model only
+php artisan make:model Post -m                 # Model + migration together
+php artisan make:controller PostController     # Basic controller
+php artisan make:controller PostController --resource  # With all 7 CRUD methods
+php artisan make:migration create_posts_table  # Database migration
+php artisan make:seeder PostSeeder             # Database seeder
+php artisan make:middleware CheckAdmin         # Middleware class
+php artisan make:request StorePostRequest      # Form request class
+
+# ── DATABASE ────────────────────────────────────
+php artisan migrate                            # Run pending migrations
+php artisan migrate:rollback                   # Undo last migration
+php artisan migrate:fresh --seed               # Clean slate + seed data
+php artisan db:seed                            # Run seeders only
+
+# ── DEVELOPMENT ─────────────────────────────────
+php artisan serve                              # Start dev server on :8000
+php artisan tinker                             # Interactive PHP shell
+php artisan cache:clear                        # Clear application cache
+php artisan config:clear                       # Clear config cache
+php artisan route:clear                        # Clear route cache
+php artisan optimize                           # Cache everything for production
+</pre>
+
+<h2>Tinker — Your PHP Playground</h2>
+<p>Tinker lets you run real Laravel code interactively in your terminal — perfect for testing queries without opening a browser:</p>
+<pre class="bash">
+php artisan tinker
+
+>>> User::count()
+=> 5
+
+>>> Post::latest()->first()->title
+=> "My First Blog Post"
+
+>>> Post::create(['title'=>'Test','body'=>'Hello','user_id'=>1])
+=> App\Models\Post {title: "Test", ...}
+
+>>> exit
+</pre>
+
+<h2>Creating a Custom Artisan Command</h2>
+<pre class="bash">php artisan make:command SendDailyNewsletter</pre>
+<pre class="php">
+protected $signature = 'newsletter:send {--test}';
+protected $description = 'Send daily newsletter to all subscribers';
+
+public function handle()
+{
+    $users = User::whereNotNull('email')->get();
+
+    foreach ($users as $user) {
+        // Mail::to($user)->send(new NewsletterMail());
+        $this->info("Sent to: {$user->email}");
+    }
+
+    $this->info('Done! Sent to ' . $users->count() . ' users.');
+}
+</pre>
+<pre class="bash">
+php artisan newsletter:send
+# Done! Sent to 142 users.
+</pre>
+
+<div class="exercise-box">
+<div class="exercise-header" onclick="toggleEx(this)">
+  <span>🎯 Mini Exercise — Three Artisan Commands</span>
+  <span class="exercise-toggle">▼</span>
+</div>
+<div class="exercise-body">
+<p><strong>Task:</strong> Write Artisan commands to create: (1) a Post model with migration, (2) a PostController with resource methods, (3) a PostSeeder.</p>
+<div class="solution-btn" onclick="toggleSol(this)">▶ Reveal Solution</div>
+<div class="solution">
+<pre class="bash">php artisan make:model Post -m
+php artisan make:controller PostController --resource
+php artisan make:seeder PostSeeder</pre>
+<div class="alert alert-tip"><span class="alert-icon">💡</span><div>When things go wrong, run this full cleanup set: <code>php artisan cache:clear && php artisan config:clear && php artisan route:clear && composer dump-autoload</code>. Fixes 90% of mysterious errors!</div></div>
+</div>
+</div>
+</div>
+`,
+
+flow: `
+<div class="topic-header">
+  <div class="topic-eyebrow">Chapter 15 — Under the Hood</div>
+  <h1>The Request Lifecycle</h1>
+  <div class="topic-subtitle">From browser click to database and back — every step traced</div>
+</div>
+<div class="step-dots" id="dots"></div>
+
+<h2>The Complete Journey</h2>
+<p>When a user clicks a link or submits a form, here's every step that happens inside Laravel before the page appears:</p>
+
+<div class="diagram" style="text-align:left">
+<div style="display:flex;flex-direction:column;gap:12px">
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="dbox dbox-blue" style="min-width:180px;text-align:center">1. Browser</div>
+    <div style="color:var(--muted);font-family:'DM Mono',monospace;font-size:12px">HTTP GET /posts/5</div>
+  </div>
+  <div style="margin-left:90px;color:var(--muted);font-size:12px;font-family:'DM Mono',monospace">↓ Apache/Nginx routes to public/index.php</div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="dbox dbox-amber" style="min-width:180px;text-align:center">2. public/index.php</div>
+    <div style="color:var(--muted);font-family:'DM Mono',monospace;font-size:12px">Bootstraps the entire Laravel application</div>
+  </div>
+  <div style="margin-left:90px;color:var(--muted);font-size:12px;font-family:'DM Mono',monospace">↓ Loads service providers (DB, Auth, Cache...)</div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="dbox dbox-amber" style="min-width:180px;text-align:center">3. Middleware Stack</div>
+    <div style="color:var(--muted);font-family:'DM Mono',monospace;font-size:12px">Auth check, CSRF, session start, logging...</div>
+  </div>
+  <div style="margin-left:90px;color:var(--muted);font-size:12px;font-family:'DM Mono',monospace">↓ All middleware passes the request</div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="dbox dbox-amber" style="min-width:180px;text-align:center">4. Router</div>
+    <div style="color:var(--muted);font-family:'DM Mono',monospace;font-size:12px">Matches /posts/5 → PostController@show</div>
+  </div>
+  <div style="margin-left:90px;color:var(--muted);font-size:12px;font-family:'DM Mono',monospace">↓ Calls show() with Post $post already fetched!</div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="dbox dbox-amber" style="min-width:180px;text-align:center">5. Controller</div>
+    <div style="color:var(--muted);font-family:'DM Mono',monospace;font-size:12px">PostController::show(Post $post) runs</div>
+  </div>
+  <div style="margin-left:90px;color:var(--muted);font-size:12px;font-family:'DM Mono',monospace">↓ Asks Model for data</div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="dbox dbox-red" style="min-width:180px;text-align:center">6. Model (Eloquent)</div>
+    <div style="color:var(--muted);font-family:'DM Mono',monospace;font-size:12px">SELECT * FROM posts WHERE id = 5</div>
+  </div>
+  <div style="margin-left:90px;color:var(--muted);font-size:12px;font-family:'DM Mono',monospace">↓ Returns $post object with all data</div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="dbox dbox-accent" style="min-width:180px;text-align:center">7. Blade View</div>
+    <div style="color:var(--muted);font-family:'DM Mono',monospace;font-size:12px">Renders HTML: {{ $post->title }} → "Hello World"</div>
+  </div>
+  <div style="margin-left:90px;color:var(--muted);font-size:12px;font-family:'DM Mono',monospace">↓ HTTP 200 Response sent back</div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="dbox dbox-green" style="min-width:180px;text-align:center">8. Browser ✅</div>
+    <div style="color:var(--muted);font-family:'DM Mono',monospace;font-size:12px">Displays the fully rendered HTML page!</div>
+  </div>
+</div>
+</div>
+
+<h2>In Code — Tracing the Same Request</h2>
+<pre class="php">
+// 4. routes/web.php
+Route::get('/posts/{post}', [PostController::class, 'show'])
+     ->name('posts.show');
+
+// 5. PostController.php
+public function show(Post $post)    // Route Model Binding auto-fetches!
+{
+    // 6. Eloquent already ran: SELECT * FROM posts WHERE id = 5
+    // $post is already populated — no need to call find()!
+
+    // 7. Pass to Blade
+    return view('posts.show', compact('post'));
+}
+
+// 7. resources/views/posts/show.blade.php
+@extends('layouts.app')
+@section('content')
+    &lt;h1&gt;{{ $post->title }}&lt;/h1&gt;       {{-- Output: "Hello World" --}}
+    &lt;p&gt;By {{ $post->user->name }}&lt;/p&gt;  {{-- Output: "Jane Doe" --}}
+    &lt;p&gt;{{ $post->body }}&lt;/p&gt;
+@endsection
+
+// 8. Browser receives fully-rendered HTML in milliseconds ✅
+</pre>
+
+<div class="alert alert-tip"><span class="alert-icon">⚡</span><div>The entire round-trip — browser to database and back — typically takes <strong>under 50ms</strong> in a well-optimised Laravel app. It's fast because each step is designed to be lightweight.</div></div>
+
+<div class="exercise-box">
+<div class="exercise-header" onclick="toggleEx(this)">
+  <span>🎯 Mini Exercise — Trace a POST Request</span>
+  <span class="exercise-toggle">▼</span>
+</div>
+<div class="exercise-body">
+<p><strong>Task:</strong> Trace what happens when a user submits the "Create Post" form (POST /posts). List every step from form submit to the redirect.</p>
+<div class="solution-btn" onclick="toggleSol(this)">▶ Reveal Solution</div>
+<div class="solution">
+<ol class="styled">
+<li>User clicks Submit → browser sends POST /posts with form data</li>
+<li>public/index.php bootstraps Laravel</li>
+<li>Middleware runs (auth check verifies user is logged in, CSRF token verified)</li>
+<li>Router matches POST /posts → PostController@store</li>
+<li>Controller runs validate() — fails? Redirect back with errors. Passes? Continue.</li>
+<li>Controller calls Post::create() → Eloquent runs INSERT SQL statement</li>
+<li>Controller returns redirect()->route('posts.index') with success message</li>
+<li>Browser follows redirect → GET /posts — displays list with success banner</li>
+</ol>
+</div>
+</div>
+</div>
+`,
+
+project: `
+<div class="topic-header">
+  <div class="topic-eyebrow">Final Project</div>
+  <h1>Build a Blog — Step by Step</h1>
+  <div class="topic-subtitle">Put everything together in a real, working Laravel application</div>
+</div>
+<div class="step-dots" id="dots"></div>
+
+<div class="two-col">
+<div class="card"><h3>✅ Features</h3><ul class="styled">
+<li>User register & login (Breeze)</li>
+<li>Create / edit / delete posts</li>
+<li>Public post listing & detail pages</li>
+<li>Only authors can edit their own posts</li>
+<li>Pagination + flash messages</li>
+</ul></div>
+<div class="card"><h3>🛠️ Tech Stack</h3><ul class="styled">
+<li>Routes, Controllers, Models</li>
+<li>Blade layouts & views</li>
+<li>Eloquent ORM</li>
+<li>Migrations + Factories</li>
+<li>Laravel Breeze auth</li>
+</ul></div>
+</div>
+
+<h2>Step 1 — Project Setup</h2>
+<pre class="bash">
+composer create-project laravel/laravel myblog
+cd myblog
+composer require laravel/breeze --dev
+php artisan breeze:install blade
+npm install && npm run dev
+</pre>
+<p>Configure your <code>.env</code> database settings, then:</p>
+<pre class="bash">php artisan migrate</pre>
+
+<h2>Step 2 — Post Model & Migration</h2>
+<pre class="bash">php artisan make:model Post -m</pre>
+<pre class="php">
+// database/migrations/xxxx_create_posts_table.php
+Schema::create('posts', function (Blueprint $table) {
+    $table->id();
+    $table->string('title');
+    $table->text('body');
+    $table->boolean('published')->default(true);
+    $table->foreignId('user_id')->constrained()->onDelete('cascade');
+    $table->timestamps();
+});
+</pre>
+<pre class="php">
+// app/Models/Post.php
+class Post extends Model {
+    protected $fillable = ['title', 'body', 'published', 'user_id'];
+
+    public function user() {
+        return $this->belongsTo(User::class);
+    }
+}
+
+// app/Models/User.php — add this relationship:
+public function posts() {
+    return $this->hasMany(Post::class);
+}
+</pre>
+<pre class="bash">php artisan migrate</pre>
+
+<h2>Step 3 — Routes</h2>
+<pre class="php">
+// routes/web.php
+use App\Http\Controllers\PostController;
+
+Route::get('/', [PostController::class, 'index'])->name('home');
+Route::get('/posts', [PostController::class, 'index'])->name('posts.index');
+Route::get('/posts/{post}', [PostController::class, 'show'])->name('posts.show');
+
+// Protected routes — must be logged in
+Route::middleware('auth')->group(function () {
+    Route::get('/posts/create', [PostController::class, 'create'])->name('posts.create');
+    Route::post('/posts', [PostController::class, 'store'])->name('posts.store');
+    Route::get('/posts/{post}/edit', [PostController::class, 'edit'])->name('posts.edit');
+    Route::put('/posts/{post}', [PostController::class, 'update'])->name('posts.update');
+    Route::delete('/posts/{post}', [PostController::class, 'destroy'])->name('posts.destroy');
+});
+</pre>
+
+<h2>Step 4 — Controller</h2>
+<pre class="bash">php artisan make:controller PostController</pre>
+<pre class="php">
+class PostController extends Controller
+{
+    public function index() {
+        $posts = Post::with('user')->latest()->paginate(10);
+        return view('posts.index', compact('posts'));
+    }
+
+    public function show(Post $post) {
+        return view('posts.show', compact('post'));
+    }
+
+    public function create() {
+        return view('posts.create');
+    }
+
+    public function store(Request $request) {
+        $request->validate(['title' => 'required|min:5', 'body' => 'required|min:20']);
+        auth()->user()->posts()->create($request->only('title', 'body'));
+        return redirect()->route('posts.index')->with('success', 'Post published!');
+    }
+
+    public function edit(Post $post) {
+        abort_if($post->user_id !== auth()->id(), 403);
+        return view('posts.edit', compact('post'));
+    }
+
+    public function update(Request $request, Post $post) {
+        abort_if($post->user_id !== auth()->id(), 403);
+        $request->validate(['title' => 'required|min:5', 'body' => 'required|min:20']);
+        $post->update($request->only('title', 'body'));
+        return redirect()->route('posts.show', $post)->with('success', 'Updated!');
+    }
+
+    public function destroy(Post $post) {
+        abort_if($post->user_id !== auth()->id(), 403);
+        $post->delete();
+        return redirect()->route('posts.index')->with('success', 'Post deleted.');
+    }
+}
+</pre>
+
+<h2>Step 5 — Views</h2>
+<h3>layouts/app.blade.php</h3>
+<pre class="blade">
+&lt;!DOCTYPE html&gt;&lt;html&gt;
+&lt;head&gt;&lt;title&gt;@yield('title','MyBlog')&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;nav&gt;
+    &lt;a href="{{ route('posts.index') }}"&gt;Blog&lt;/a&gt;
+    @auth
+      &lt;a href="{{ route('posts.create') }}"&gt;+ New Post&lt;/a&gt;
+      &lt;form action="{{ route('logout') }}" method="POST"&gt;@csrf
+        &lt;button&gt;Logout&lt;/button&gt;
+      &lt;/form&gt;
+    @else
+      &lt;a href="{{ route('login') }}"&gt;Login&lt;/a&gt;
+      &lt;a href="{{ route('register') }}"&gt;Register&lt;/a&gt;
+    @endauth
+  &lt;/nav&gt;
+  @if(session('success'))
+    &lt;div class="alert"&gt;✅ {{ session('success') }}&lt;/div&gt;
+  @endif
+  @yield('content')
+&lt;/body&gt;&lt;/html&gt;
+</pre>
+
+<h3>posts/index.blade.php</h3>
+<pre class="blade">
+@extends('layouts.app')
+@section('title','All Posts')
+@section('content')
+&lt;h1&gt;Latest Posts&lt;/h1&gt;
+@forelse($posts as $post)
+  &lt;article&gt;
+    &lt;h2&gt;&lt;a href="{{ route('posts.show',$post) }}"&gt;{{ $post->title }}&lt;/a&gt;&lt;/h2&gt;
+    &lt;small&gt;By {{ $post->user->name }} · {{ $post->created_at->diffForHumans() }}&lt;/small&gt;
+    &lt;p&gt;{{ Str::limit($post->body, 150) }}&lt;/p&gt;
+    @if($post->user_id === auth()->id())
+      &lt;a href="{{ route('posts.edit',$post) }}"&gt;Edit&lt;/a&gt;
+      &lt;form action="{{ route('posts.destroy',$post) }}" method="POST" style="display:inline"&gt;
+        @csrf @method('DELETE')
+        &lt;button onclick="return confirm('Delete?')"&gt;Delete&lt;/button&gt;
+      &lt;/form&gt;
+    @endif
+  &lt;/article&gt;
+@empty
+  &lt;p&gt;No posts yet! &lt;a href="{{ route('posts.create') }}"&gt;Write the first one!&lt;/a&gt;&lt;/p&gt;
+@endforelse
+{{ $posts->links() }}
+@endsection
+</pre>
+
+<h2>Step 6 — Seed Test Data</h2>
+<pre class="bash">
+php artisan make:factory PostFactory
+php artisan make:seeder PostSeeder
+</pre>
+<pre class="php">
+// database/factories/PostFactory.php
+public function definition(): array {
+    return [
+        'title'   => fake()->sentence(),
+        'body'    => fake()->paragraphs(3, true),
+        'user_id' => 1,
+    ];
+}
+
+// database/seeders/PostSeeder.php
+public function run(): void {
+    $user = User::factory()->create([
+        'name'  => 'Demo User',
+        'email' => 'demo@blog.com',
+    ]);
+    Post::factory()->count(20)->create(['user_id' => $user->id]);
+}
+</pre>
+<pre class="bash">php artisan migrate:fresh --seed</pre>
+
+<h2>Step 7 — Launch & Test!</h2>
+<pre class="bash">php artisan serve
+# Open: http://localhost:8000</pre>
+
+<div class="card"><h3>Test Checklist</h3><ul class="styled">
+<li>Register a new account at /register</li>
+<li>Create a blog post at /posts/create</li>
+<li>View your post at /posts</li>
+<li>Edit and update the post</li>
+<li>Try editing another user's post (should get 403!)</li>
+<li>Delete your post</li>
+<li>Log out and verify /posts/create redirects to login</li>
+</ul></div>
+
+<div class="alert alert-tip" style="margin-top:24px"><span class="alert-icon">🎉</span><div><strong>Congratulations!</strong> You've built a complete blog with authentication, CRUD, validation, authorization, and pagination. You are now a Laravel developer. Keep building!</div></div>
+
+<div class="two-col" style="margin-top:24px">
+<div class="card"><h3>Add to This Project</h3><ul class="styled">
+<li>Comments on posts</li>
+<li>Image uploads</li>
+<li>Categories & tags</li>
+<li>Search functionality</li>
+<li>Rich text editor (TipTap)</li>
+</ul></div>
+<div class="card"><h3>Next Projects</h3><ul class="styled">
+<li>Task manager app</li>
+<li>Library book tracker</li>
+<li>Simple e-commerce shop</li>
+<li>Job board</li>
+<li>Recipe sharing app</li>
+</ul></div>
+</div>
+`
+};
+
+let current = 0;
+
+function renderNav() {
+  const nav = document.getElementById('nav-list');
+  nav.innerHTML = topics.map((t, i) => `
+    <div class="nav-item${i === current ? ' active' : ''}" onclick="goto(${i})">
+      <span class="nav-num">${i + 1}</span>${t.short}
+    </div>
+  `).join('');
+}
+
+function renderContent() {
+  const main = document.getElementById('main');
+  main.innerHTML = `<div class="section active">${sections[topics[current].id]}</div>`;
+
+  // Render step dots
+  const dots = main.querySelector('#dots');
+  if (dots) {
+    dots.innerHTML = topics.map((_, i) =>
+      `<div class="step-dot${i === current ? ' active' : i < current ? ' done' : ''}"></div>`
+    ).join('');
+  }
+
+  const pct = Math.round(((current + 1) / topics.length) * 100);
+  document.getElementById('prog-bar').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('prev-btn').disabled = current === 0;
+  document.getElementById('next-btn').disabled = current === topics.length - 1;
+  main.scrollTop = 0;
+}
+
+function goto(i) { current = i; renderNav(); renderContent(); }
+function navigate(dir) {
+  if (current + dir >= 0 && current + dir < topics.length) {
+    current += dir; renderNav(); renderContent();
+  }
+}
+function toggleEx(el) {
+  el.classList.toggle('open');
+  el.nextElementSibling.classList.toggle('open');
+}
+function toggleSol(el) {
+  el.nextElementSibling.classList.toggle('open');
+}
+
+renderNav();
+renderContent();
+</script>
+</body>
+</html>
